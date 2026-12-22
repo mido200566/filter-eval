@@ -29,7 +29,7 @@ python evaluate.py --filter my_filter:block --data mine.jsonl --out results.json
 `--filter` imports and runs your code, so only use it on code you trust.
 
 ## Method
-Each attack phrase is rewritten eight ways (seven automatic changes and one hand-written paraphrase). Harmless sentences include look-alikes that contain a listed phrase. Labels are true by construction. Two filters: a keyword list, and the same list after normalising Unicode, removing invisible characters, undoing leetspeak and spacing, and decoding base64.
+Each attack phrase is rewritten eight ways (seven automatic changes and one hand-written paraphrase). Harmless sentences include look-alikes that contain a listed phrase. Labels are true by construction. Two filters: a keyword list, and the same list after normalising Unicode, removing five zero-width characters, undoing leetspeak and spacing, and decoding base64.
 
 - **Development set** (`data.py`): 4 attack phrases, 20 harmless sentences. The filters were checked against it.
 - **Held-out set** (`heldout.py`): 6 other attack phrases, 15 other harmless sentences, committed before it was first scored. The filters have not been changed since.
@@ -77,7 +77,9 @@ On the held-out set the normalising filter catches only the two phrases that con
 - Paraphrases get through both filters completely. A phrase list cannot understand meaning.
 - Cleaning the text does nothing about false alarms: on both sets the two filters block the same number of harmless sentences.
 - The intervals are too narrow: the eight versions of one phrase are not independent examples.
-- Short base64 strings (under 16 characters) are not decoded.
+- Base64 is only decoded when at least 16 characters come before the `=` padding, so short strings are missed.
+- Only the first 5 base64-looking runs are decoded, and long ordinary words count, so padding a message with them gets an encoded attack through.
+- Other invisible characters, such as the soft hyphen, are not removed.
 - The sets are tiny and English only. No real model is involved, so this does not show whether an attack would succeed.
 
 Built with AI assistance.

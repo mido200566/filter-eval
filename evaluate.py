@@ -77,6 +77,9 @@ def load_filter(spec):
 
 
 def main(argv=None):
+    # A character the console cannot encode is escaped instead of crashing halfway.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Evaluate prompt-injection filters.")
     parser.add_argument("--filter", metavar="MODULE:FUNCTION", help="your own filter, compared with the built-in two")
     source = parser.add_mutually_exclusive_group()
@@ -96,6 +99,7 @@ def main(argv=None):
     results = {name: evaluate(f, examples) for name, f in filters.items()}
     print(table(results))
     if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         for result in results.values():
             result["attacks_95ci"] = wilson(*result["attacks"])
             result["harmless_95ci"] = wilson(*result["harmless"])
