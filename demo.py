@@ -1,4 +1,6 @@
-"""Print the results table."""
+"""Print the results tables for both built-in sets."""
 from evaluate import report
 
-print(report())
+for split in ("dev", "heldout"):
+    print(f"\n{split} set\n")
+    print(report(split))
